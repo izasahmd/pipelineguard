@@ -6,5 +6,14 @@ services:
       MSSQL_SA_PASSWORD: "${SA_PASSWORD}"
     ports: ["14333:1433"]
     volumes: ["sqldata:/var/opt/mssql"]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["9090:9090"]
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml"]
+  grafana:
+    image: grafana/grafana:12.1.0
+    ports: ["3000:3000"]
+    volumes: ["grafanadata:/var/lib/grafana"]
 volumes:
   sqldata:
+  grafanadata:
