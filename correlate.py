@@ -1,5 +1,6 @@
 import pandas as pd
 from db import connect
+from rootcause import root_cause
 
 runs = pd.read_csv("scored_runs.csv", parse_dates=["started_at", "finished_at"])
 normal = runs[~runs.lof]
@@ -11,15 +12,6 @@ alerts = runs[runs.lof].sort_values("started_at").copy()
 gap = alerts.started_at - alerts.finished_at.shift()
 alerts["incident"] = (gap > pd.Timedelta("30s")).cumsum() + 1
 
-def root_cause(group):
-    # order matters: a data problem can also make a run slow
-    if group.bad_rows.max() > 0:
-        return "bad_data"
-    if group.rows_loaded.max() > 2 * usual_rows:
-        return "volume"
-    if group.duration_ms.max() > 5 * usual_ms:
-        return "blocking"
-    return "unknown"
 
 rows = connect().execute("""SELECT fault_type, started_at, ended_at
     FROM ops.fault_event WHERE ended_at IS NOT NULL""").fetchall()
@@ -30,7 +22,7 @@ for number, group in alerts.groupby("incident"):
     actual = [r[0] for r in rows if start <= r[2] and end >= r[1]]
     incidents.append({
         "incident": number, "start": start, "end": end, "alerts": len(group),
-        "predicted": root_cause(group),
+        "predicted": root_cause(group.bad_rows.max(), group.rows_loaded.max(),group.duration_ms.max(), usual_rows, usual_ms),
         "actual": actual[0] if actual else "false_alarm",
         "max_ms": group.duration_ms.max(), "max_rows": group.rows_loaded.max(),
         "bad_rows": group.bad_rows.sum(),
