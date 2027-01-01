@@ -75,15 +75,6 @@ Python, SQL Server 2022, Docker Compose, Prometheus, Grafana
 
 6. Open Grafana at http://localhost:3000 and add Prometheus (`http://prometheus:9090`) as a data source. Then create panels for `pipeline_duration_ms`, `pipeline_rows`, `pipeline_bad_rows`, `pipeline_seconds_since_run` and `pipeline_fault_active`.
 
-## Roadmap
-
-- [x] Pipeline with run logging
-- [x] Fault injection
-- [x] Metrics and dashboard
-- [ ] Anomaly detection (rules compared with machine learning)
-- [ ] Alert correlation and root cause analysis
-- [ ] Incident summaries and approval-gated fixes
-- [ ] Tests, CI/CD and Azure deployment
 
 ## Results
 
@@ -95,3 +86,10 @@ Python, SQL Server 2022, Docker Compose, Prometheus, Grafana
 
 Root cause was correct for 9/9 faults, with 3 false-alarm incidents.
 Faults were simulated on a local setup.
+
+## KQL analysis
+
+Exported pipeline run data was analysed in Azure Data Explorer
+using `series_decompose_anomalies`. See [the query](kql/anomalies.kql).
+
+![Anomaly chart](docs/adx.png)

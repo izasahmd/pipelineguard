@@ -1,0 +1,7 @@
+let last_run = toscalar(Runs | summarize max(started_at));
+Runs
+| where started_at > last_run - 45m
+| make-series duration = max(duration_ms) default = 60
+    on started_at step 30s
+| extend (anomaly, score, baseline) = series_decompose_anomalies(duration, 2.5)
+| render anomalychart with (anomalycolumns = anomaly)
