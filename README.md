@@ -84,3 +84,14 @@ Python, SQL Server 2022, Docker Compose, Prometheus, Grafana
 - [ ] Alert correlation and root cause analysis
 - [ ] Incident summaries and approval-gated fixes
 - [ ] Tests, CI/CD and Azure deployment
+
+## Results
+
+| Detector | Faults caught | Precision | Avg delay (s) |
+|---|---|---|---|
+| Rules | 9/9 | 1.00 | 22.2 |
+| Isolation Forest | 6/9 | 0.88 | 30.9 |
+| Local Outlier Factor | 9/9 | 0.91 | 22.2 |
+
+Root cause was correct for 9/9 faults, with 3 false-alarm incidents.
+Faults were simulated on a local setup.
